@@ -1,0 +1,15 @@
+<% if user_can?('administer_system') %>
+  <%# An HTML <template>, not a script-tag template, so no ERB output sits inside <script>. %>
+  <template id="accessGridMenuTemplate">
+    <li class="divider"></li>
+    <li><%= link_to t("access_grid.menu_label"), { :controller => :access_grid, :action => :index } %></li>
+  </template>
+
+  <script>
+    $(function() {
+      var template = document.getElementById('accessGridMenuTemplate');
+      $('.system-menu .dropdown-menu').append(template.content.cloneNode(true));
+      $('.system-menu').show();
+    });
+  </script>
+<% end %>

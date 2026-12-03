@@ -1,0 +1,19 @@
+<%# Overrides core jobs/_toolbar (ArchivesSpace 4.0; unchanged through 4.2.1) for the cancel-own-jobs feature.
+    Users who may cancel any job get core's Cancel button, as before.
+    Anyone else sees a Cancel button only on a job they started. %>
+<% cancelable = ["queued", "running"].include?(@job.status) && "true" == AppConfig[:jobs_cancelable].to_s %>
+<% type_permissions = job_types[@job.job_type] && job_types[@job.job_type]['cancel_permissions'] %>
+<% can_cancel_any = user_can?('cancel_job') && type_permissions && type_permissions.reject { |perm| user_can?(perm) }.empty? %>
+<% own_job = session[:user].present? && @job['owner'] == session[:user] %>
+
+<% if cancelable && (can_cancel_any || own_job) %>
+  <% target = can_cancel_any ? url_for(:controller => :jobs, :action => :cancel, :id => @job.id)
+                             : url_for(:controller => :own_jobs, :action => :cancel, :id => @job.id) %>
+  <div class="record-toolbar d-flex align-items-center">
+    <div class="btn-group btn-toolbar ml-auto bg-white">
+      <div class="btn btn-inline-form">
+        <%= button_confirm_action t("job._frontend.actions.cancel"), target, { :class => "btn btn-sm btn-danger" } %>
+      </div>
+    </div>
+  </div>
+<% end %>

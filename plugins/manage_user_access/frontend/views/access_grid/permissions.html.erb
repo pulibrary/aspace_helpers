@@ -1,0 +1,55 @@
+<%= setup_context(:title => t("access_grid.permissions.title")) %>
+
+<div class="record-pane">
+  <h2><%= t("access_grid.permissions.title") %></h2>
+
+  <% ref = @reference %>
+  <% if ref[:differences].empty? && ref[:partial].empty? %>
+    <div class="alert alert-success"><%= t("access_grid.permissions.identical", count: @grid_repos.size) %></div>
+  <% else %>
+    <div class="alert alert-warning">
+      <p><%= t("access_grid.permissions.not_identical") %></p>
+      <ul class="mb-0">
+        <% ref[:partial].each do |code, repos| %>
+          <li><%= t("access_grid.permissions.only_in", group: code.delete_prefix("repository-"), repos: repos.join(", ")) %></li>
+        <% end %>
+        <% ref[:differences].each do |d| %>
+          <li>
+            <strong><%= d[:repo] %> <%= d[:group].delete_prefix("repository-") %></strong>:
+            <%= [(t("access_grid.permissions.extra", perms: d[:extra].join(", ")) if d[:extra].any?),
+                 (t("access_grid.permissions.missing", perms: d[:missing].join(", ")) if d[:missing].any?)].compact.join("; ") %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <table class="table table-bordered table-sm">
+    <thead>
+      <tr>
+        <th scope="col"><%= t("access_grid.permissions.permission") %></th>
+        <% ref[:codes].each do |code| %>
+          <th scope="col" class="text-center" title="<%= code %>"><%= code.delete_prefix("repository-") %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @rows.each do |perm| %>
+        <tr>
+          <th scope="row" class="font-weight-normal">
+            <code><%= perm %></code>
+            <% if @descriptions[perm] %><br><small class="text-muted"><%= @descriptions[perm] %></small><% end %>
+          </th>
+          <% ref[:codes].each do |code| %>
+            <td class="text-center align-middle">
+              <% if ref[:permissions][code].include?(perm) %>
+                <span aria-hidden="true">&#10003;</span>
+                <span class="sr-only"><%= t("access_grid.permissions.granted") %></span>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
