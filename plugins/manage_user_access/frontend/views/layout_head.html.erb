@@ -1,13 +1,14 @@
 <% if user_can?('administer_system') %>
-  <script type="text/template" id="accessGridMenuTemplate">
-    <%= link_to t("access_grid.menu_label"), { :controller => :access_grid, :action => :index } %>
-  </script>
+  <%# An HTML <template>, not a script-tag template, so no ERB output sits inside <script>. %>
+  <template id="accessGridMenuTemplate">
+    <li class="divider"></li>
+    <li><%= link_to t("access_grid.menu_label"), { :controller => :access_grid, :action => :index } %></li>
+  </template>
 
   <script>
     $(function() {
-      var $menu = $('.system-menu .dropdown-menu');
-      $menu.append($('<li class="divider" />'));
-      $menu.append($('<li />').append($(AS.renderTemplate('accessGridMenuTemplate'))));
+      var template = document.getElementById('accessGridMenuTemplate');
+      $('.system-menu .dropdown-menu').append(template.content.cloneNode(true));
       $('.system-menu').show();
     });
   </script>

@@ -4,21 +4,24 @@ class OwnJobsController < ApplicationController
   set_access_control 'view_repository' => [:cancel]
 
   def cancel
-    response = JSONModel::HTTP.post_form(cancel_own_path)
+    job_id = params[:id].to_i
+    response = JSONModel::HTTP.post_form(cancel_own_path(job_id))
 
     if response.code == '200'
       flash[:success] = t('own_jobs.messages.canceled')
     else
       flash[:error] = t('own_jobs.messages.not_canceled')
-      Rails.logger.error("own_jobs: cancelling job #{params[:id]} failed: #{response.code} #{response.body}")
+      Rails.logger.error("own_jobs: cancelling job #{job_id} failed: #{response.code} #{response.body}")
     end
 
-    redirect_to controller: :jobs, action: :show, id: params[:id]
+    # Fixed internal route with an integer id, so not an open redirect.
+    # nosemgrep: ruby.rails.security.audit.xss.avoid-redirect.avoid-redirect
+    redirect_to controller: :jobs, action: :show, id: job_id
   end
 
   private
 
-  def cancel_own_path
-    "/repositories/#{session[:repo_id]}/jobs/#{params[:id].to_i}/cancel_own"
+  def cancel_own_path(job_id)
+    "/repositories/#{session[:repo_id]}/jobs/#{job_id}/cancel_own"
   end
 end
