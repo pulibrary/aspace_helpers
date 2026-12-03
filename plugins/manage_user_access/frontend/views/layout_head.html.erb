@@ -1,0 +1,14 @@
+<% if user_can?('administer_system') %>
+  <script type="text/template" id="accessGridMenuTemplate">
+    <%= link_to t("access_grid.menu_label"), { :controller => :access_grid, :action => :index } %>
+  </script>
+
+  <script>
+    $(function() {
+      var $menu = $('.system-menu .dropdown-menu');
+      $menu.append($('<li class="divider" />'));
+      $menu.append($('<li />').append($(AS.renderTemplate('accessGridMenuTemplate'))));
+      $('.system-menu').show();
+    });
+  </script>
+<% end %>

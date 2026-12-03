@@ -1,1 +1,2 @@
 --require spec_helper
+--pattern {spec,plugins/*/spec}/**/*_spec.rb
