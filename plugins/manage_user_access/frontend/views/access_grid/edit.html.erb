@@ -1,0 +1,81 @@
+<%= setup_context(:title => t("access_grid.edit.title", username: @user['username'])) %>
+
+<div class="record-pane">
+  <div class="d-flex align-items-baseline justify-content-between">
+    <h2><%= t("access_grid.edit.title", username: @user['username']) %></h2>
+    <%= link_to t("access_grid.permissions.link"), { controller: :access_grid, action: :permissions },
+                target: "_blank", rel: "noopener" %>
+  </div>
+
+  <%= render_aspace_partial :partial => "shared/flash_messages" %>
+
+  <%= form_tag({ controller: :access_grid, action: :update, id: params[:id] }, method: :post, autocomplete: "off") do %>
+    <table class="table table-bordered table-sm">
+      <thead>
+        <tr>
+          <th scope="col"><%= t("access_grid.edit.repository") %></th>
+          <% @group_codes.each do |code| %>
+            <% info = @added[code] %>
+            <% tip = if info[:base]
+                       info[:added].any? ? ([t("access_grid.edit.tip_plus", base: info[:base].delete_prefix("repository-"))] + info[:added]).join("\n")
+                                         : t("access_grid.edit.tip_same", base: info[:base].delete_prefix("repository-"))
+                     else
+                       info[:added].any? ? ([t("access_grid.edit.tip_all")] + info[:added]).join("\n") : t("access_grid.edit.tip_none")
+                     end %>
+            <th scope="col" class="text-center" title="<%= tip %>" style="cursor: help; text-decoration: underline dotted;"><%= code.delete_prefix("repository-") %></th>
+          <% end %>
+          <th scope="col" class="text-center"><%= t("access_grid.edit.none") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @grid_repos.each do |repo| %>
+          <% rid = repo['id'] %>
+          <% held = @membership[rid] %>
+          <% several = held.size > 1 %>
+          <tr>
+            <th scope="row">
+              <%= repo['repo_code'] %>
+              <br><small class="text-muted"><%= repo['name'] %></small>
+              <% if several %>
+                <br><small class="text-warning">
+                  <%= t("access_grid.edit.several_groups",
+                        groups: @by_code[rid].values.select { |g| held.include?(g['uri']) }
+                                             .map { |g| g['group_code'].delete_prefix("repository-") }.sort.join(", ")) %>
+                </small>
+              <% end %>
+              <%= hidden_field_tag "original[#{rid}]", held.join(' '), id: nil %>
+              <%= hidden_field_tag "repo_codes[#{rid}]", repo['repo_code'], id: nil %>
+            </th>
+            <% @group_codes.each do |code| %>
+              <% group = @by_code[rid][code] %>
+              <td class="text-center">
+                <% if group %>
+                  <%= radio_button_tag "groups[#{rid}]",
+                                       group['uri'],
+                                       !several && held.include?(group['uri']),
+                                       id: "access_grid_#{rid}_#{code}",
+                                       title: group['description'],
+                                       'aria-label': "#{repo['repo_code']}: #{code}" %>
+                <% else %>
+                  <span aria-label="<%= t('access_grid.edit.no_such_group') %>">&mdash;</span>
+                <% end %>
+              </td>
+            <% end %>
+            <td class="text-center">
+              <%= radio_button_tag "groups[#{rid}]",
+                                   AccessGrid::NONE,
+                                   held.empty?,
+                                   id: "access_grid_#{rid}_none",
+                                   'aria-label': "#{repo['repo_code']}: #{t('access_grid.edit.none')}" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><%= t("access_grid.edit.save") %></button>
+      <%= link_to t("access_grid.edit.back"), { controller: :access_grid, action: :index }, class: "btn btn-default" %>
+    </div>
+  <% end %>
+</div>

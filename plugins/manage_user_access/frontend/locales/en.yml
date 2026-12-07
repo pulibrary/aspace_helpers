@@ -1,0 +1,41 @@
+en:
+  access_grid:
+    menu_label: Manage Active Users
+    index:
+      title: Manage Active Users Across Repositories
+      username: Username
+      name: Name
+      actions: Actions
+      edit: Edit access
+    edit:
+      title: "Access for %{username}"
+      repository: Repository
+      no_such_group: No such group in this repository
+      none: none
+      tip_plus: "Everything in %{base}, plus:"
+      tip_same: "Same permissions as %{base}"
+      tip_all: "Permissions:"
+      tip_none: "No permissions"
+      several_groups: "Currently in several groups (%{groups}). Left as is unless you choose one."
+      save: Save
+      back: Back to users
+    messages:
+      no_changes: No changes to save.
+      saved:
+        one: Updated access in 1 repository.
+        other: "Updated access in %{count} repositories."
+      partial_failure: "Saved %{saved} of %{total} repositories. Failed: %{repos}. The grid below shows what is currently stored."
+      not_found: User not found.
+      not_required: Administrators and system users have access to every repository; group membership does not apply to them.
+    permissions:
+      title: Group Permissions
+      link: Group permissions
+      permission: Permission
+      granted: granted
+      identical:
+        one: "The groups are identical in the one repository."
+        other: "The groups are identical in all %{count} repositories."
+      not_identical: "The groups are not identical in every repository. The table shows what most repositories have; these differ:"
+      only_in: "%{group} exists only in: %{repos}"
+      extra: "extra %{perms}"
+      missing: "missing %{perms}"
