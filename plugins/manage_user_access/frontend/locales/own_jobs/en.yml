@@ -1,5 +1,0 @@
-en:
-  own_jobs:
-    messages:
-      canceled: Job canceled.
-      not_canceled: The job could not be canceled. It may have finished already.
