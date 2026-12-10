@@ -31,7 +31,7 @@ def field_name(node)
   el.name
 end
 
-def digitized?(scope)
+def digitized(scope)
   scope.xpath('./did/dao | ./did/daogrp | ./dao | ./daogrp').any? ? 'yes' : 'no'
 end
 
@@ -59,7 +59,7 @@ CSV.open(OUTFILE, 'w') do |csv|
       unittitle = scope.at_xpath('./did/unittitle')&.text.to_s.gsub(/\s+/, ' ').strip
       hits.each do |term|
         csv << [eadid, coll_title, unittitle, comp ? comp['id'] : '', scope['level'],
-                digitized?(scope), term, field_name(node), text]
+                digitized(scope), term, field_name(node), text]
       end
     end
   end
