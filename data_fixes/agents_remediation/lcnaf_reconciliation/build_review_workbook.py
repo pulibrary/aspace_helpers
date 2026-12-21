@@ -64,6 +64,7 @@ COLUMNS = [('Agent', 22), ('Name', 40), ('Type', 11), ('Source', 8), ('Issue', 3
 
 
 def load_csv(path):
+    # bearer:disable python_lang_path_traversal
     with open(path, encoding='utf-8-sig', newline='') as f:
         return list(csv.DictReader(f))
 

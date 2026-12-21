@@ -21,11 +21,13 @@ PARTS = ['primary_name', 'rest_of_name', 'fuller_form', 'title', 'prefix', 'suff
 
 
 def load(path):
+    # bearer:disable python_lang_path_traversal
     with open(path, encoding='utf-8') as f:
         return {a['uri']: a for a in (json.loads(line) for line in f)}
 
 
 def read(path):
+    # bearer:disable python_lang_path_traversal
     with open(path, encoding='utf-8-sig') as f:
         return list(csv.DictReader(f))
 
@@ -34,6 +36,7 @@ LOG_DIR = os.environ.get('LOG_DIR', HERE)
 
 
 def logs(pattern):
+    # bearer:disable python_lang_path_traversal
     return sorted(p for p in glob.glob(os.path.join(LOG_DIR, pattern)) if 'DRYRUN' not in p)
 
 
@@ -270,6 +273,7 @@ sample = []
 for key, items in sorted(strata.items()):
     take = min(len(items), max(3, round(110 * len(items) / len(rows))))
     take = min(take, 15)
+    # bearer:disable python_lang_weak_random
     sample.extend(random.sample(items, take))
 spot = wb.create_sheet('Spot-check sample')
 spot.append(['Optional: fill in the yellow columns -- QA result (Pass / Fail / Query, from the drop-down) and QA notes. '
