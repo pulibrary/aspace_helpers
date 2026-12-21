@@ -12,7 +12,7 @@ PATH
   remote: packages/aspace_helper_methods
   specs:
     aspace_helper_methods (0.1.0)
-      archivesspace-client
+      archivesspace-client (>= 0.7)
 
 GEM
   remote: https://gem.coop/

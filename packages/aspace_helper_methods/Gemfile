@@ -10,5 +10,12 @@ gem "rake", "~> 13.4"
 gem "rspec", "~> 3.13"
 
 gem "rubocop", "~> 1.93"
+gem "rubocop-rake", require: false
+gem "rubocop-rspec", require: false
 
 gem "webmock"
+
+gem "byebug"
+gem "simplecov"
+gem "simplecov-lcov"
+gem "timecop"
