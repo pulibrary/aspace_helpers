@@ -1,0 +1,44 @@
+inherit_from: ../../../.rubocop.yml
+
+Lint/RedundantDirGlobSort:
+  Enabled: false
+Metrics/AbcSize:
+  Enabled: false
+Metrics/BlockNesting:
+  Enabled: false
+Metrics/ClassLength:
+  Enabled: false
+Metrics/CyclomaticComplexity:
+  Enabled: false
+Metrics/MethodLength:
+  Enabled: false
+Metrics/ModuleLength:
+  Enabled: false
+Metrics/ParameterLists:
+  Enabled: false
+Metrics/PerceivedComplexity:
+  Enabled: false
+Naming/MethodParameterName:
+  Enabled: false
+Style/ArrayIntersect:
+  Enabled: false
+Style/CollectionQuerying:
+  Enabled: false
+Style/ComparableBetween:
+  Enabled: false
+Style/Documentation:
+  Enabled: false
+Style/FormatStringToken:
+  Enabled: false
+Style/MultilineBlockChain:
+  Enabled: false
+Style/NestedTernaryOperator:
+  Enabled: false
+Style/OneClassPerFile:
+  Enabled: false
+Style/SafeNavigationChainLength:
+  Enabled: false
+Style/SelectByRegexp:
+  Enabled: false
+Style/YodaCondition:
+  Enabled: false
