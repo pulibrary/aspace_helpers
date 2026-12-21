@@ -7,12 +7,15 @@ require 'uri'
 require_relative '../../helper_methods'
 require_relative 'group_standard'
 
-options = { fix: false, repo: nil, servers: [] }
+options = { fix: false, repo: nil, servers: [], remove_redundant: false }
 OptionParser.new do |o|
-  o.banner = 'Usage: apply_group_standard.rb --staging|--production [--fix] [--repo CODE]'
+  o.banner = 'Usage: apply_group_standard.rb --staging|--production [--fix] [--remove-redundant] [--repo CODE]'
   o.on('--staging', 'Use the staging server (aspace_staging_login)') { options[:servers] << :staging }
   o.on('--production', 'Use the production server (aspace_login)') { options[:servers] << :production }
   o.on('--fix', 'Apply the changes (asks for confirmation)') { options[:fix] = true }
+  o.on('--remove-redundant', 'Also take users out of all but their highest standard group') do
+    options[:remove_redundant] = true
+  end
   o.on('--repo CODE', 'Limit to one repository code') { |c| options[:repo] = c }
 end.parse!
 abort 'Choose the server: --staging or --production (exactly one).' unless options[:servers].uniq.size == 1
@@ -62,6 +65,8 @@ active = all_users.to_h { |u| [u['username'], u['is_active_user'] != false] }
 
 inputs = { standard: standard, repos: repos, groups_by_repo: groups_by_repo, active: active }
 actions = GroupStandard.plan(**inputs)
+redundant = GroupStandard.redundant_memberships(**inputs)
+actions += GroupStandard.redundant_removals(**inputs) if options[:remove_redundant]
 
 puts "\n#{repos.size} repositories checked.\n\n"
 if actions.empty?
@@ -71,10 +76,9 @@ else
   puts "\n#{actions.size} changes needed."
 end
 
-redundant = GroupStandard.redundant_memberships(**inputs)
-if redundant.any?
+if redundant.any? && !options[:remove_redundant]
   puts "\nFor information (not changed): users in several standard groups in one repository."
-  puts 'Only the highest group matters once the groups are nested.'
+  puts 'Only the highest group matters once the groups are nested. --remove-redundant takes them out of the others.'
   redundant.each { |r| puts "  #{r[:repo]} #{r[:user]}: #{r[:groups].join(', ')}" }
 end
 
