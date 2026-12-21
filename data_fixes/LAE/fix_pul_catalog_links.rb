@@ -3,6 +3,7 @@ require 'csv'
 require 'json'
 require 'net/http'
 require 'nokogiri'
+require 'open3'
 require_relative '../../helper_methods.rb'
 
 report = ENV["REPORT"] || "/Users/heberleinr/Documents/aspace_helpers/data_fixes/LAE/final_report.xlsx"
@@ -14,15 +15,20 @@ log = ARGV[0] || "#{staging ? 'staging' : 'production'}_#{write ? 'write' : 'dry
 
 PUL_CATALOG = %r{(href=\\?["'])(https?://arks\.princeton\.edu/ark:/88435/[a-z0-9]+)(\\?["'][^>]*>\s*PUL catalog\s*</extref>)}i
 
+def xlsx_part(path, part)
+  out, = Open3.capture2("unzip", "-p", path, part) # nosemgrep: ruby.lang.security.dangerous-exec.dangerous-exec
+  Nokogiri::XML(out).remove_namespaces!
+end
+
+def cell_value(cell, shared)
+  value = cell.at_xpath("v")&.text || cell.at_xpath(".//t")&.text
+  cell["t"] == "s" && value ? shared[value.to_i] : value
+end
+
 def xlsx_rows(path, sheet = 1)
-  shared = Nokogiri::XML(`unzip -p "#{path}" xl/sharedStrings.xml`).remove_namespaces!.xpath("//si").map { |si| si.xpath(".//t").map(&:text).join }
-  doc = Nokogiri::XML(`unzip -p "#{path}" xl/worksheets/sheet#{sheet}.xml`).remove_namespaces!
-  doc.xpath("//sheetData/row").map do |row|
-    row.xpath("c").to_h do |c|
-      value = c.at_xpath("v")&.text || c.at_xpath(".//t")&.text
-      value = shared[value.to_i] if c["t"] == "s" && value
-      [c["r"][/\A[A-Z]+/], value]
-    end
+  shared = xlsx_part(path, "xl/sharedStrings.xml").xpath("//si").map { |si| si.xpath(".//t").map(&:text).join }
+  xlsx_part(path, "xl/worksheets/sheet#{sheet}.xml").xpath("//sheetData/row").map do |row|
+    row.xpath("c").to_h { |c| [c["r"][/\A[A-Z]+/], cell_value(c, shared)] }
   end
 end
 
@@ -41,11 +47,18 @@ def replace_links(node, new_url)
   case node
   when Hash
     total = 0
-    node.each_key { |key| node[key], count = replace_links(node[key], new_url); total += count }
+    node.each_key do |key|
+      node[key], count = replace_links(node[key], new_url)
+      total += count
+    end
     [node, total]
   when Array
     total = 0
-    node.map! { |value| value, count = replace_links(value, new_url); total += count; value }
+    node.map! do |value|
+      value, count = replace_links(value, new_url)
+      total += count
+      value
+    end
     [node, total]
   when String
     count = node.scan(PUL_CATALOG).size
