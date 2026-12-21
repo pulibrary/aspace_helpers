@@ -1,7 +1,6 @@
 require 'archivesspace/client'
 require 'active_support/all'
 require 'csv'
-require 'set'
 require_relative '../../helper_methods.rb'
 
 # Which subjects would be left referencing nothing if the cataloged collections
@@ -29,7 +28,7 @@ BATCH_SIZE = 250
 
 disposed_uris = CSV.read(File.join(__dir__, 'cataloged_collections.csv'),
                          headers: true, encoding: 'UTF-8')
-                   .map { |row| row['uri'] }.to_set
+                   .to_set { |row| row['uri'] }
 puts "Collections in the disposal set: #{disposed_uris.count}"
 
 subject_uris = File.readlines(File.join(__dir__, 'cataloged_subject_uris.txt'))

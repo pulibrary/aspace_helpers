@@ -9,21 +9,28 @@ staging = ENV["STAGING"] == "1"
 log = ARGV[0] || "#{staging ? 'staging' : 'production'}_#{write ? 'write' : 'dry_run'}_log_diglib_#{Time.now.strftime('%Y%m%d%H%M%S')}.csv"
 @client = staging ? aspace_staging_login : aspace_login
 
-OLD_URL = "http://diglib.princeton.edu/ead/"
-NEW_URL = "https://findingaids.princeton.edu"
+OLD_URL = "http://diglib.princeton.edu/ead/".freeze
+NEW_URL = "https://findingaids.princeton.edu".freeze
 SENTENCE = /(Princeton University Library[’']s) Finding Aids Site at #{Regexp.escape(OLD_URL)}/
-SENTENCE_NEW = "\\1 <extref href='#{NEW_URL}'>Finding Aids Site</extref>"
+SENTENCE_NEW = "\\1 <extref href='#{NEW_URL}'>Finding Aids Site</extref>".freeze
 HREF = /(href=)(["'])#{Regexp.escape(OLD_URL)}\2/
 
 def fix(node)
   case node
   when Hash
     total = 0
-    node.each_key { |key| node[key], count = fix(node[key]); total += count }
+    node.each_key do |key|
+      node[key], count = fix(node[key])
+      total += count
+    end
     [node, total]
   when Array
     total = 0
-    node.map! { |value| value, count = fix(value); total += count; value }
+    node.map! do |value|
+      value, count = fix(value)
+      total += count
+      value
+    end
     [node, total]
   when String
     count = node.scan(SENTENCE).size + node.scan(HREF).size
@@ -50,7 +57,9 @@ CSV.open(log, "w", write_headers: true, headers: %w[record_uri old_url new_url r
   uris.each do |uri|
     record = @client.get(uri).parsed
     record["notes"], count = fix(record["notes"])
-    csv << [uri, OLD_URL, NEW_URL, count, count.zero? ? "not found in record" : (write ? "replaced" : "dry run")]
+    status = write ? "replaced" : "dry run"
+    status = "not found in record" if count.zero?
+    csv << [uri, OLD_URL, NEW_URL, count, status]
     next unless write && count.positive?
 
     response = @client.post(uri, record)

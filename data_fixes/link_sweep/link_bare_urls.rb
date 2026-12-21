@@ -8,7 +8,7 @@ staging = ENV["STAGING"] == "1"
 log = ARGV[0] || "#{staging ? 'staging' : 'production'}_#{write ? 'write' : 'dry_run'}_log_bare_urls_#{Time.now.strftime('%Y%m%d%H%M%S')}.csv"
 @client = staging ? aspace_staging_login : aspace_login
 
-LINKS = ENV["RECORD"] && ENV["TEXT"] ? { ENV["RECORD"] => [ENV["TEXT"]] }.freeze : {
+DEFAULT_LINKS = {
   "/agents/people/8395" => ["www.caratula.net"],
   "/repositories/3/resources/1565" => ["www.yale.edu/history"],
   "/repositories/6/archival_objects/468949" => ["www.muslimphilosophy.com"],
@@ -17,6 +17,7 @@ LINKS = ENV["RECORD"] && ENV["TEXT"] ? { ENV["RECORD"] => [ENV["TEXT"]] }.freeze
   "/repositories/3/resources/1813" => ["www.anb.org"],
   "/repositories/5/resources/3499" => ["www.anb.org"]
 }.freeze
+LINKS = ENV["RECORD"] && ENV["TEXT"] ? { ENV["RECORD"] => [ENV["TEXT"]] }.freeze : DEFAULT_LINKS
 
 def bare(text)
   %r{(?<![\w/.'">=])#{Regexp.escape(text)}(?![\w/.-])}
@@ -26,14 +27,21 @@ def link_text(node, text)
   case node
   when Hash
     total = 0
-    node.each_key { |key| node[key], count = link_text(node[key], text); total += count }
+    node.each_key do |key|
+      node[key], count = link_text(node[key], text)
+      total += count
+    end
     [node, total]
   when Array
     total = 0
-    node.map! { |value| value, count = link_text(value, text); total += count; value }
+    node.map! do |value|
+      value, count = link_text(value, text)
+      total += count
+      value
+    end
     [node, total]
   when String
-    [node.gsub(bare(text)) { "<extref href='#{ENV["HREF"] || "https://#{text}"}'>#{text}</extref>" }, node.scan(bare(text)).size]
+    [node.gsub(bare(text)) { "<extref href='#{ENV['HREF'] || "https://#{text}"}'>#{text}</extref>" }, node.scan(bare(text)).size]
   else
     [node, 0]
   end
@@ -48,7 +56,9 @@ CSV.open(log, "w", write_headers: true, headers: %w[record_uri old_url new_url r
     texts.each do |text|
       record["notes"], count = link_text(record["notes"], text)
       changed += count
-      csv << [uri, text, ENV["HREF"] || "https://#{text}", count, count.zero? ? "not found in record" : (write ? "replaced" : "dry run")]
+      status = write ? "replaced" : "dry run"
+      status = "not found in record" if count.zero?
+      csv << [uri, text, ENV["HREF"] || "https://#{text}", count, status]
     end
     next unless write && changed.positive?
 

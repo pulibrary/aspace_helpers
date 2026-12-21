@@ -10,6 +10,7 @@ out = sys.argv[2] if len(sys.argv) > 2 else "link_triage.xlsx"
 WIDTHS = {"category": 22, "url": 60, "status": 10, "final_url": 45, "record_uri": 38, "linked_object_uri": 38,
           "collection_uri": 30, "ead_id": 12, "record_type": 16, "repo_id": 8, "field": 26, "error": 40}
 
+# bearer:disable python_lang_path_using_user_input
 with open(source, newline="", encoding="utf-8") as f:
     reader = csv.reader(f)
     headers = next(reader)

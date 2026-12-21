@@ -8,7 +8,7 @@ THREADS = (ENV["THREADS"] || 8).to_i
 HOST_DELAY = (ENV["HOST_DELAY"] || 0.25).to_f
 TIMEOUT = 15
 MAX_REDIRECTS = 10
-USER_AGENT = "Princeton University Library ArchivesSpace link check"
+USER_AGENT = "Princeton University Library ArchivesSpace link check".freeze
 
 @host_last = Hash.new(0.0)
 @host_lock = Mutex.new
@@ -76,7 +76,11 @@ results = Queue.new
 
 workers = Array.new(THREADS) do
   Thread.new do
-    while (url = (queue.pop(true) rescue nil))
+    while (url = begin
+      queue.pop(true)
+    rescue StandardError
+      nil
+    end)
       results << [url, *check(url)]
     end
   end

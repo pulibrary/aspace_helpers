@@ -1,7 +1,6 @@
 require 'archivesspace/client'
 require 'csv'
 require 'json'
-require 'set'
 require_relative '../../helper_methods.rb'
 
 out = ARGV[0] || "link_candidates.csv"
@@ -29,7 +28,7 @@ def fetch(endpoint, query, attempts = 5)
   raise "giving up on #{endpoint} #{query}"
 end
 
-def note_rows(record, notes)
+def note_rows(_record, notes)
   notes.to_a.filter_map do |note|
     json = note.to_json
     ["note.#{note['type'] || note['jsonmodel_type']}", json] if json.match?(LINKISH)
@@ -37,8 +36,7 @@ def note_rows(record, notes)
 end
 
 def candidate_rows(record)
-  rows = []
-  record['file_versions'].to_a.each { |fv| rows << ['file_version.file_uri', fv['file_uri']] }
+  rows = record['file_versions'].to_a.map { |fv| ['file_version.file_uri', fv['file_uri']] }
   rows.concat note_rows(record, record['notes'])
   record['lang_materials'].to_a.each { |lm| rows.concat note_rows(record, lm['notes']) }
   record['external_documents'].to_a.each { |ed| rows << ['external_document.location', ed['location']] }

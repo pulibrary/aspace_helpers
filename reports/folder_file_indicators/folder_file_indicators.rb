@@ -16,13 +16,14 @@ def linked_archival_objects(repo_uri, container_uri)
   page = 1
   loop do
     response = @client.get("#{repo_uri}/search", query: {
-      q: "top_container_uri_u_sstr:\"#{container_uri}\"",
+                             q: "top_container_uri_u_sstr:\"#{container_uri}\"",
       'type[]' => 'archival_object',
       page: page,
       page_size: 250
-    }).parsed
+                           }).parsed
     docs.concat(response['results'])
     break if page >= response['last_page'].to_i
+
     page += 1
   end
   docs.uniq { |doc| doc['uri'] }.map do |doc|

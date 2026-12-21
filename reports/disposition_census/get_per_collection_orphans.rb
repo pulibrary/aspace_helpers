@@ -1,7 +1,6 @@
 require 'archivesspace/client'
 require 'active_support/all'
 require 'csv'
-require 'set'
 require_relative '../../helper_methods.rb'
 
 # Attribute orphaned agents and subjects to individual collections.
@@ -52,8 +51,7 @@ end
 def orphan_set(filename, key)
   CSV.read(File.join(__dir__, filename), headers: true)
      .select { |row| row['would_orphan'] == 'true' }
-     .map { |row| row[key] }
-     .to_set
+     .to_set { |row| row[key] }
 end
 
 orphan_agents = orphan_set('orphan_agents.csv', 'agent_uri')
@@ -118,7 +116,7 @@ CSV.open(File.join(__dir__, 'per_collection_orphans.csv'), 'w',
 end
 
 puts
-puts format('%-12s %9s %9s %6s %10s %10s %6s', 'eadid', 'agents', 'orph(att)', 'sole', 'subjects', 'orph(att)', 'sole')
+puts 'eadid           agents orph(att)   sole   subjects  orph(att)   sole'
 puts '-' * 72
 rows.sort_by { |row| -row[1].to_i }.each do |row|
   puts format('%-12s %9s %9s %6s %10s %10s %6s', row[0], row[2], row[3], row[4], row[5], row[6], row[7])

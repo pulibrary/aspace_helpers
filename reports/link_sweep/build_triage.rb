@@ -5,12 +5,12 @@ links_file = "links.csv"
 out = "link_triage.csv"
 status_files = %w[link_status_non_figgy.csv link_status_recheck.csv link_status_new.csv]
 fix_logs = Dir["../../data_fixes/{link_sweep,LAE}/production_write_log*.csv"]
-deleted = Dir["../../data_fixes/link_sweep/deleted_*/*.json"].map { |file| "/" + File.basename(file, ".json").sub(/_(\d+)\z/, '/\1').sub(/\A(repositories)_(\d+)_/, '\1/\2/') }
+deleted = Dir["../../data_fixes/link_sweep/deleted_*/*.json"].map { |file| "/#{File.basename(file, '.json').sub(/_(\d+)\z/, '/\1').sub(/\A(repositories)_(\d+)_/, '\1/\2/')}" }
 unpublished = {}
 if File.exist?("unpublished_targets.csv")
   CSV.foreach("unpublished_targets.csv", headers: true, encoding: "UTF-8") { |row| unpublished[[row["record_uri"], row["url"]]] = true if row["target_published"] == "false" }
 end
-SKIP_HOSTS = /\Ahttps?:\/\/figgy\.princeton\.edu/i
+SKIP_HOSTS = %r{\Ahttps?://figgy\.princeton\.edu}i
 
 status = {}
 fixed = {}
@@ -49,7 +49,7 @@ end
 def local_category(url, kind)
   return "internal_file_path" if kind == "other_scheme" && url.match?(/\A(file:|[a-z]:)/i)
   return "internal_file_path" if url.start_with?("\\\\") || url.match?(/\A[a-z] drive/i)
-  return "missing_scheme" if kind == "relative_no_scheme" || url.match?(/\A[\w-]+(\.[\w-]+)+(\/|\z)/)
+  return "missing_scheme" if kind == "relative_no_scheme" || url.match?(%r{\A[\w-]+(\.[\w-]+)+(/|\z)})
   return "text_not_url" if url.include?(" ")
   return "other_scheme" if kind == "other_scheme"
 

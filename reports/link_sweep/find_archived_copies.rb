@@ -28,7 +28,7 @@ rescue StandardError => e
 end
 
 def title(body)
-  body.to_s.force_encoding("UTF-8").scrub[/<title[^>]*>\s*(.*?)\s*<\/title>/mi, 1].to_s.gsub(/\s+/, " ")[0, 120]
+  body.to_s.force_encoding("UTF-8").scrub[%r{<title[^>]*>\s*(.*?)\s*</title>}mi, 1].to_s.gsub(/\s+/, " ")[0, 120]
 end
 
 def latest_capture(url)

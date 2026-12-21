@@ -32,11 +32,18 @@ def replace_hrefs(node, old, new)
   case node
   when Hash
     total = 0
-    node.each_key { |key| node[key], count = replace_hrefs(node[key], old, new); total += count }
+    node.each_key do |key|
+      node[key], count = replace_hrefs(node[key], old, new)
+      total += count
+    end
     [node, total]
   when Array
     total = 0
-    node.map! { |value| value, count = replace_hrefs(value, old, new); total += count; value }
+    node.map! do |value|
+      value, count = replace_hrefs(value, old, new)
+      total += count
+      value
+    end
     [node, total]
   when String
     pattern = /href=(["'])#{Regexp.escape(old)}\1/
@@ -77,7 +84,9 @@ CSV.open(log, "w", write_headers: true, headers: %w[record_uri old_url new_url r
       record["notes"], count = replace_hrefs(record["notes"], old, new)
       changed += count
       replaced << old if count.positive?
-      csv << [uri, old, new, count, count.zero? ? "not found in record" : (write ? "replaced" : "dry run")]
+      status = write ? "replaced" : "dry run"
+      status = "not found in record" if count.zero?
+      csv << [uri, old, new, count, status]
     end
     next unless write && changed.positive?
 

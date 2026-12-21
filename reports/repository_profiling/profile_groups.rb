@@ -1,6 +1,5 @@
 require 'csv'
 require 'json'
-require 'set'
 require_relative '../../helper_methods'
 
 OUT_DIR = ENV.fetch('OUT_DIR', __dir__)
@@ -86,13 +85,12 @@ class Tally
     @counts[dim][val.to_s] += by
   end
 
-  def num(name, v)
-    @nums[name] << v
+  def num(name, value)
+    @nums[name] << value
   end
 
   def rows(scope, group)
-    out = []
-    @flags.each { |k, v| out << [group, scope, 'pct', k, '', (100.0 * v / @n).round(1), v] }
+    out = @flags.map { |k, v| [group, scope, 'pct', k, '', (100.0 * v / @n).round(1), v] }
     @counts.each do |dim, h|
       total = h.values.sum
       h.sort_by { |_, v| -v }.each { |val, v| out << [group, scope, 'dist', dim, val, (100.0 * v / total).round(1), v] }
@@ -106,25 +104,27 @@ class Tally
   end
 end
 
-def profile_notes(t, notes)
+def profile_notes(tally, notes)
   types = (notes || []).map { |n| n['type'] }.uniq
-  types.each { |ty| t.count('note type (share of note occurrences)', ty) }
-  (notes || []).each { |n| t.count('note model', "#{n['type']}:#{n['jsonmodel_type'].sub('note_', '')}") if %w[scopecontent accessrestrict physloc processinfo].include?(n['type']) }
+  types.each { |ty| tally.count('note type (share of note occurrences)', ty) }
+  (notes || []).each { |n| tally.count('note model', "#{n['type']}:#{n['jsonmodel_type'].sub('note_', '')}") if %w[scopecontent accessrestrict physloc processinfo].include?(n['type']) }
   types
 end
 
-def profile_dates(t, dates)
-  t.flag('has date', dates.any?)
+def profile_dates(tally, dates)
+  tally.flag('has date', dates.any?)
   dates.each do |d|
-    t.count('date shape', date_shape(d['expression']))
-    t.count('date type', d['date_type'])
-    t.count('date label', d['label'])
-    t.count('date structured?', d['begin'].to_s.empty? ? 'expression only' : (d['expression'].to_s.empty? ? 'normalized only' : 'both'))
+    tally.count('date shape', date_shape(d['expression']))
+    tally.count('date type', d['date_type'])
+    tally.count('date label', d['label'])
+    structured = d['expression'].to_s.empty? ? 'normalized only' : 'both'
+    structured = 'expression only' if d['begin'].to_s.empty?
+    tally.count('date structured?', structured)
   end
 end
 
 aspace_login
-warn "Logged in as #{ENV['ASPACE_USER']} at #{ENV['ASPACE_URL']}"
+warn "Logged in as #{ENV.fetch('ASPACE_USER', nil)} at #{ENV.fetch('ASPACE_URL', nil)}"
 
 repos = @client.get('repositories').parsed
 resources = Hash.new { |h, k| h[k] = [] }
@@ -153,7 +153,10 @@ merged.each do |(_repo, key), list|
     t.flag('has resource-level instances', (j['instances'] || []).any?)
     t.flag('has agents', (j['linked_agents'] || []).any?)
     t.flag('has subjects', (j['subjects'] || []).any?)
-    (j['extents'] || []).each { |e| t.count('extent type', e['extent_type']); t.count('extent portion', e['portion']) }
+    (j['extents'] || []).each do |e|
+      t.count('extent type', e['extent_type'])
+      t.count('extent portion', e['portion'])
+    end
     profile_dates(t, j['dates'] || [])
     types = profile_notes(t, j['notes'])
     %w[accessrestrict userestrict scopecontent bioghist arrangement processinfo acqinfo custodhist physloc altformavail otherfindaid prefercite].each do |ty|

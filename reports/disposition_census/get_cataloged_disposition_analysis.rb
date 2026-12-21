@@ -1,7 +1,6 @@
 require 'archivesspace/client'
 require 'active_support/all'
 require 'csv'
-require 'set'
 require_relative '../../helper_methods.rb'
 
 # What would deleting the cataloged collections actually remove?
@@ -103,7 +102,7 @@ found = resources.map { |r| r['ead_id'] }
 missing = CATALOGED - found
 abort "Could not find: #{missing.join(', ')}" if missing.any?
 
-disposed_uris = resources.map { |r| r['uri'] }.to_set
+disposed_uris = resources.to_set { |r| r['uri'] }
 puts "  found all #{resources.count}"
 
 # --- 2. per-collection counts and the agent/subject union -------------------

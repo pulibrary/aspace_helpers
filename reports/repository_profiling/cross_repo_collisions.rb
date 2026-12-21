@@ -1,5 +1,4 @@
 require 'csv'
-require 'set'
 require_relative '../../helper_methods'
 
 OUT_DIR = ENV.fetch('OUT_DIR', __dir__)
@@ -44,7 +43,7 @@ def each_record(repo_uri, type)
 end
 
 aspace_login
-warn "Logged in as #{ENV['ASPACE_USER']} at #{ENV['ASPACE_URL']}"
+warn "Logged in as #{ENV.fetch('ASPACE_USER', nil)} at #{ENV.fetch('ASPACE_URL', nil)}"
 
 repos = @client.get('repositories').parsed
 codes = repos.to_h { |r| [r['uri'], r['repo_code']] }

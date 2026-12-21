@@ -34,9 +34,9 @@ def linked_aos(top_container_uri)
   uris = []
   loop do
     result = @client.get("#{repo}/search", query: {
-      q: "top_container_uri_u_sstr:\"#{top_container_uri}\"", 'type[]' => 'archival_object',
+                           q: "top_container_uri_u_sstr:\"#{top_container_uri}\"", 'type[]' => 'archival_object',
       page: page, page_size: 250
-    }).parsed
+                         }).parsed
     uris.concat(result['results'].map { |r| r['uri'] })
     break if page >= result['last_page'].to_i
 
@@ -56,8 +56,8 @@ rows.each do |row|
   uri = row['container uri']
   base = [row['collection code'], row['collection title'], uri]
   if EXCLUDED.include?(uri)
-    report << base + [row['container type'], row['container indicator'], '', '', row['container profile'],
-                      '', '', 'excluded', 'held back for manual review by archives staff']
+    report << (base + [row['container type'], row['container indicator'], '', '', row['container profile'],
+                       '', '', 'excluded', 'held back for manual review by archives staff'])
     counts['excluded'] += 1
     next
   end
@@ -90,13 +90,13 @@ rows.each do |row|
              end
            end
   counts[status] += 1
-  report << base + old + [NEW_TYPE, new_indicator, row['container profile'], aos.size, aos.join('; '),
-                          status, problems.join('; ')]
+  report << (base + old + [NEW_TYPE, new_indicator, row['container profile'], aos.size, aos.join('; '),
+                           status, problems.join('; ')])
   puts "#{uri}: #{status} #{problems.join('; ')}"
 rescue StandardError => e
   counts['error'] += 1
-  report << base + [row['container type'], row['container indicator'], NEW_TYPE, '', row['container profile'],
-                    '', '', 'error', "#{e.class}: #{e.message}"]
+  report << (base + [row['container type'], row['container indicator'], NEW_TYPE, '', row['container profile'],
+                     '', '', 'error', "#{e.class}: #{e.message}"])
   puts "#{uri}: ERROR #{e.class}: #{e.message}"
 end
 

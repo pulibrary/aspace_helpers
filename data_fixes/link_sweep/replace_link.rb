@@ -5,7 +5,7 @@ require_relative '../../helper_methods.rb'
 
 old_url = ENV.fetch("OLD")
 new_url = ENV.fetch("NEW")
-repo = ENV["REPO"]
+repo = ENV.fetch("REPO", nil)
 triage = ENV["TRIAGE"] || "../../reports/link_sweep/link_triage.csv"
 write = ENV["WRITE"] == "1"
 staging = ENV["STAGING"] == "1"
@@ -16,11 +16,18 @@ def replace_all(node, old, new)
   case node
   when Hash
     total = 0
-    node.each_key { |key| node[key], count = replace_all(node[key], old, new); total += count }
+    node.each_key do |key|
+      node[key], count = replace_all(node[key], old, new)
+      total += count
+    end
     [node, total]
   when Array
     total = 0
-    node.map! { |value| value, count = replace_all(value, old, new); total += count; value }
+    node.map! do |value|
+      value, count = replace_all(value, old, new)
+      total += count
+      value
+    end
     [node, total]
   when String
     pattern = %r{(?<![/\w])#{Regexp.escape(old)}(?![\w/?#=%-])}
@@ -35,13 +42,15 @@ uris = CSV.read(triage, headers: true, encoding: "UTF-8")
           .map { |row| row["record_uri"] }.uniq
 
 puts "#{Time.now} #{write ? 'WRITE' : 'DRY RUN'} against #{@config.base_uri} as #{@config.username}"
-puts "#{old_url} -> #{new_url}, #{uris.size} records#{repo ? " in repository #{repo}" : ''}"
+puts "#{old_url} -> #{new_url}, #{uris.size} records#{" in repository #{repo}" if repo}"
 
 CSV.open(log, "w", write_headers: true, headers: %w[record_uri old_url new_url replacements status]) do |csv|
   uris.each do |uri|
     record = @client.get(uri).parsed
     record["notes"], count = replace_all(record["notes"], old_url, new_url)
-    csv << [uri, old_url, new_url, count, count.zero? ? "not found in record" : (write ? "replaced" : "dry run")]
+    status = write ? "replaced" : "dry run"
+    status = "not found in record" if count.zero?
+    csv << [uri, old_url, new_url, count, status]
     next unless write && count.positive?
 
     response = @client.post(uri, record)

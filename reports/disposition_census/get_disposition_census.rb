@@ -1,7 +1,6 @@
 require 'archivesspace/client'
 require 'active_support/all'
 require 'csv'
-require 'set'
 require_relative '../../helper_methods.rb'
 
 # Record census supporting the ArchivesSpace disposition recommendation.
@@ -137,7 +136,7 @@ end
 CSV.open('instance_totals_by_repo.csv', 'w',
          write_headers: true,
          headers: ['repo'] + REPO_TYPES) do |csv|
-  repo_ids.each { |repo| csv << [repo] + REPO_TYPES.map { |t| per_repo[repo][t] } }
+  repo_ids.each { |repo| csv << ([repo] + REPO_TYPES.map { |t| per_repo[repo][t] }) }
 end
 
 # ---------------------------------------------------------------------------
@@ -157,7 +156,7 @@ targets.each do |resource|
               resource['id_0'], resource['ead_id'], resource['title'].to_s[0, 44], mismatch)
 end
 
-matched_ids = targets.map { |resource| resource['id_0'].to_s }.to_set
+matched_ids = targets.to_set { |resource| resource['id_0'].to_s }
 missing = EXCLUSION_LITERALS.reject { |id| matched_ids.include?(id) }
 puts "  no resource found for: #{missing.join(', ')}" if missing.any?
 EXCLUSION_FAMILIES.each do |prefix|
@@ -283,7 +282,7 @@ end
 puts
 puts "Excluded collections (#{rows.count} resources) as a share of the instance"
 puts '-' * 62
-puts format('  %-20s %12s %12s %10s', 'record type', 'excluded', 'instance', 'share')
+puts '  record type              excluded     instance      share'
 summary.each do |key, excluded, total, share|
   puts format('  %-20s %12s %12s %9s%%', key, excluded, total, share)
 end
