@@ -37,6 +37,12 @@ module GroupStandard
     end
   end
 
+  def self.redundant_removals(standard:, repos:, groups_by_repo:, active:)
+    each_repo(repos, groups_by_repo) do |repo, groups|
+      RepoPlanner.new(standard, repo, groups, active).redundant_removal_actions
+    end
+  end
+
   def self.each_repo(repos, groups_by_repo, &)
     repos.sort_by { |r| r['repo_code'].to_s }.flat_map do |repo|
       yield(repo, groups_by_repo.fetch(repo['uri'], []))
@@ -72,6 +78,17 @@ module GroupStandard
       end
       held.select { |_, codes| codes.size > 1 }.sort.map do |user, codes|
         { repo: @repo['repo_code'], user: user, groups: codes }
+      end
+    end
+
+    def redundant_removal_actions
+      lower = Hash.new { |h, k| h[k] = [] }
+      redundant_memberships.each { |r| r[:groups].drop(1).each { |code| lower[code] << r[:user] } }
+      @standard.ranked_codes.filter_map do |code|
+        next if lower[code].empty?
+
+        base(code, :update_group).merge(permissions: nil, add_perms: [], remove_perms: [], add_members: [],
+                                        remove_members: [], remove_redundant: lower[code].sort)
       end
     end
 
@@ -159,8 +176,9 @@ module GroupStandard
 
     def update_details(action)
       { add_perms: 'add permissions', remove_perms: 'remove permissions',
-        add_members: 'add members', remove_members: 'remove inactive members' }
-        .filter_map { |key, label| "#{label}: #{action[key].join(', ')}" if action[key].any? }
+        add_members: 'add members', remove_members: 'remove inactive members',
+        remove_redundant: 'remove members already in a higher group' }
+        .filter_map { |key, label| "#{label}: #{action[key].join(', ')}" if Array(action[key]).any? }
         .join('; ')
     end
 
@@ -218,13 +236,17 @@ module GroupStandard
 
       group = fresh[:group]
       group['grants_permissions'] = action[:permissions] if action[:permissions]
-      change_members = (action[:add_members] + action[:remove_members]).any?
+      change_members = (action[:add_members] + leaving(action)).any?
       group['member_usernames'] = updated_members(group, action) if change_members
       status(@client.post(action[:group_uri], group, with_members: change_members))
     end
 
     def updated_members(group, action)
-      ((group['member_usernames'] || []) - action[:remove_members] + action[:add_members]).uniq
+      ((group['member_usernames'] || []) - leaving(action) + action[:add_members]).uniq
+    end
+
+    def leaving(action)
+      action[:remove_members] + Array(action[:remove_redundant])
     end
 
     # Re-checks right before deleting

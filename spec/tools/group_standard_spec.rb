@@ -146,7 +146,38 @@ RSpec.describe GroupStandard do
     end
   end
 
+  describe '.redundant_removals' do
+    let(:actions) do
+      groups = [group('repository-managers', [], %w[ann]), group('repository-archivists', [], %w[ann bob]),
+                group('repository-viewers', [], %w[ann bob cat])]
+      described_class.redundant_removals(standard: standard, repos: [repo],
+                                         groups_by_repo: { repo['uri'] => groups }, active: {})
+    end
+
+    it 'takes each user out of every standard group but their highest' do
+      expect(actions.map { |a| [a[:type], a[:group_code], a[:remove_redundant], a[:permissions]] })
+        .to eq([[:update_group, 'repository-archivists', %w[ann], nil],
+                [:update_group, 'repository-viewers', %w[ann bob], nil]])
+    end
+
+    it 'describes the removal' do
+      expect(described_class.describe(actions.last))
+        .to eq('UPDATE mss repository-viewers: remove members already in a higher group: ann, bob')
+    end
+  end
+
   describe '.apply' do
+    it 'removes redundant members without changing permissions' do
+      g = group('repository-viewers', %w[a], %w[ann cat])
+      client = GroupStandardSpec::FakeClient.new({ g['uri'] => g })
+      action = update_action(g, permissions: nil).merge(remove_redundant: ['ann'])
+      described_class.apply(client, [action], out: out)
+
+      _, _, body, params = client.last_post
+      expect([params, body['grants_permissions'], body['member_usernames']])
+        .to eq([{ with_members: true }, %w[a], %w[cat]])
+    end
+
     it 'updates permissions without touching members (with_members=false)' do
       g = group('repository-archivists', %w[a x], %w[ann bob])
       client = GroupStandardSpec::FakeClient.new({ g['uri'] => g })
