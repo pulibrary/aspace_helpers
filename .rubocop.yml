@@ -20,6 +20,9 @@ Metrics/AbcSize:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/authority_index.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/lcnaf_lookup.rb'
+    - 'reports/eng_reconciliation/build_workbook.rb'
+    - 'reports/eng_reconciliation/matching.rb'
+    - 'reports/eng_reconciliation/reconcile.rb'
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
@@ -31,6 +34,8 @@ Metrics/AbcSize:
 Metrics/MethodLength:
   Exclude:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
+    - 'reports/eng_reconciliation/build_workbook.rb'
+    - 'reports/eng_reconciliation/matching.rb'
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
@@ -41,6 +46,9 @@ Metrics/CyclomaticComplexity:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/heading_classifier.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/authority_index.rb'
+    - 'reports/eng_reconciliation/build_workbook.rb'
+    - 'reports/eng_reconciliation/matching.rb'
+    - 'reports/eng_reconciliation/reconcile.rb'
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
@@ -53,6 +61,9 @@ Metrics/PerceivedComplexity:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/heading_classifier.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/authority_index.rb'
+    - 'reports/eng_reconciliation/build_workbook.rb'
+    - 'reports/eng_reconciliation/matching.rb'
+    - 'reports/eng_reconciliation/reconcile.rb'
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
@@ -64,6 +75,8 @@ Metrics/ClassLength:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/lcnaf_lookup.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/authority_index.rb'
+    - 'reports/eng_reconciliation/build_workbook.rb'
+    - 'reports/eng_reconciliation/reconcile.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
 
 Naming/VariableNumber:
@@ -76,6 +89,10 @@ Style/Documentation:
   Exclude:  
     - 'tools/as_marcao/marc_ao_mapper.rb'
     - 'csv_aspace_runner.rb'
+    - 'reports/eng_reconciliation/build_workbook.rb'
+    - 'reports/eng_reconciliation/fetcher.rb'
+    - 'reports/eng_reconciliation/matching.rb'
+    - 'reports/eng_reconciliation/reconcile.rb'
     - 'reports/repository_profiling/profile_groups.rb'
 
 Style/MultipleComparison:
@@ -86,6 +103,7 @@ Style/RedundantParentheses:
 Metrics/ModuleLength:
   Exclude:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/aat_index.rb'
+    - 'reports/eng_reconciliation/matching.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/lcnaf_lookup.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/heading_classifier.rb'
@@ -95,6 +113,8 @@ Metrics/ParameterLists:
   Exclude:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/heading_classifier.rb'
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
+    - 'reports/eng_reconciliation/build_workbook.rb'
+    - 'reports/eng_reconciliation/reconcile.rb'
     - 'reports/link_sweep/get_link_candidates_api.rb'
 
 RSpec/ExampleLength:
