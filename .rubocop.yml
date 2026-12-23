@@ -26,6 +26,10 @@ Metrics/AbcSize:
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
+    - 'reports/folder_file_indicators/folder_file_indicators.rb'
+    - 'reports/link_sweep/check_links.rb'
+    - 'reports/link_sweep/get_link_candidates_api.rb'
+    - 'reports/repository_profiling/profile_groups.rb'
 
 Metrics/MethodLength:
   Exclude:
@@ -35,6 +39,7 @@ Metrics/MethodLength:
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
+    - 'reports/link_sweep/check_links.rb'
 
 Metrics/CyclomaticComplexity:
   Exclude:
@@ -47,6 +52,9 @@ Metrics/CyclomaticComplexity:
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
+    - 'reports/folder_file_indicators/folder_file_indicators.rb'
+    - 'reports/link_sweep/build_triage.rb'
+    - 'reports/repository_profiling/profile_groups.rb'
 
 Metrics/PerceivedComplexity:
   Exclude:
@@ -59,6 +67,8 @@ Metrics/PerceivedComplexity:
     - 'reports/aspace2alma/get_MARCxml.rb'
     - 'reports/aspace2alma/get_ao2MARC_data.rb'
     - 'tools/as_marcao/marc_ao_mapper.rb'
+    - 'reports/folder_file_indicators/folder_file_indicators.rb'
+    - 'reports/link_sweep/build_triage.rb'
 
 Metrics/ClassLength:
   Exclude:
@@ -83,6 +93,7 @@ Style/Documentation:
     - 'reports/eng_reconciliation/fetcher.rb'
     - 'reports/eng_reconciliation/matching.rb'
     - 'reports/eng_reconciliation/reconcile.rb'
+    - 'reports/repository_profiling/profile_groups.rb'
 
 Style/MultipleComparison:
   Enabled: false
@@ -104,7 +115,16 @@ Metrics/ParameterLists:
     - 'data_fixes/subject_remediation/lcsh_reconciliation/segment_resolver.rb'
     - 'reports/eng_reconciliation/build_workbook.rb'
     - 'reports/eng_reconciliation/reconcile.rb'
+    - 'reports/link_sweep/get_link_candidates_api.rb'
 
 RSpec/ExampleLength:
   Exclude:
     - 'spec/data_fixes/subject_remediation/heading_classifier_spec.rb'
+
+Style/FormatStringToken:
+  Exclude:
+    - 'reports/disposition_census/*.rb'
+
+Style/Sample:
+  Exclude:
+    - 'reports/repository_profiling/profile_groups.rb'

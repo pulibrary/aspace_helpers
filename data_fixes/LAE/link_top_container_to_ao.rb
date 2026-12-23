@@ -6,8 +6,8 @@ require_relative '../../helper_methods.rb'
 
 # ---- Configuration: edit these per run, then nothing else needs to change ----
 ENVIRONMENT = :staging # :staging or :production
-INPUT_PATH = "/Users/heberleinr/Documents/aspace_helpers/data_fixes/LAE/AI_experiment/add_inventory/SPA002_mf.csv".freeze
-AO_URI = "/repositories/13/archival_objects/1579411".freeze
+INPUT_PATH = "/Users/heberleinr/Documents/aspace_helpers/data_fixes/LAE/AI_experiment/add_inventory/prod_run/LAE120_mf.csv".freeze
+AO_URI = "/repositories/8/archival_objects/1576704".freeze
 INSTANCE_TYPE = "microform".freeze
 # --------------------------------------------------------------------------
 
@@ -32,6 +32,16 @@ end
 csv.each_with_index do |row, i|
   container_uri = row['container_uri']
   row_hash = row.to_h
+
+  # create_top_container.rb writes "ERROR: ..." / "SKIPPED: ..." into container_uri
+  # for rows it could not create. Those are messages, not refs -- never post them.
+  unless container_uri.to_s.start_with?('/repositories/')
+    row_hash['linked'] = "SKIPPED: no valid container_uri (#{container_uri})"
+    puts "Row #{i + 1}/#{csv.length}: SKIPPED, no valid container_uri (#{container_uri})"
+    rows_out << row_hash
+    write_csv(INPUT_PATH, headers, rows_out)
+    next
+  end
 
   begin
     record = @client.get(AO_URI).parsed

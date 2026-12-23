@@ -8,7 +8,7 @@ require_relative '../../helper_methods.rb'
 ENVIRONMENT = :staging # :staging or :production
 REPO_ID = 13
 CONTAINER_PROFILE_URI = "/container_profiles/31".freeze
-INPUT_PATH = "/Users/heberleinr/Documents/aspace_helpers/data_fixes/LAE/AI_experiment/add_inventory/SPA002_mf.csv".freeze
+INPUT_PATH = "/Users/heberleinr/Documents/aspace_helpers/data_fixes/LAE/AI_experiment/add_inventory/prod_run/SPA002_mf.csv".freeze
 # --------------------------------------------------------------------------
 
 ENVIRONMENT == :production ? aspace_login : aspace_staging_login
@@ -28,9 +28,10 @@ def write_csv(path, headers, rows_out)
   end
 end
 
-# If a barcode already exists on a top_container in this repository, reuse that
-# container: fill in its location/collection to match this row, and return its uri.
-def reuse_existing_container(repo_id, barcode, location_ref, resource_ref, eadid)
+# If a barcode already exists on a top_container in this repository, report it.
+# READ ONLY on purpose: on a live system that container may belong to another
+# collection, so we never modify it -- the row is skipped for manual follow-up.
+def find_existing_container(repo_id, barcode)
   result = @client.get("/repositories/#{repo_id}/top_containers/search", {
                          query: { "q" => "barcode_u_sstr:#{barcode}", "page" => 1 }
                        }).parsed
@@ -39,20 +40,11 @@ def reuse_existing_container(repo_id, barcode, location_ref, resource_ref, eadid
 
   uri = docs.first['uri']
   record = @client.get(uri).parsed
-  record['container_locations'] = [
-    {
-      "jsonmodel_type" => "container_location",
-      "start_date" => Time.now.strftime("%Y-%m-%d"),
-      "status" => "current",
-      "ref" => location_ref
-    }
-  ]
-  record['collection'] = [{ "ref" => resource_ref, "identifier" => eadid }]
-  post = @client.post(uri, record)
-  parsed = post.parsed
-  return uri if parsed.is_a?(Hash) && parsed['status'] == 'Updated'
-
-  nil
+  {
+    'uri' => uri,
+    'indicator' => record['indicator'],
+    'collection' => (record['collection'] || []).map { |c| c['ref'] }.join('|')
+  }
 end
 
 csv.each_with_index do |row, i|
@@ -84,13 +76,16 @@ csv.each_with_index do |row, i|
       row_hash['container_uri'] = parsed['uri']
       puts "Row #{i + 1}/#{csv.length}: created #{parsed['uri']} (barcode #{row['label']}, indicator #{row['value']})"
     elsif post.body.to_s.include?('barcode must be unique')
-      reused_uri = reuse_existing_container(REPO_ID, row['label'].to_s, row['altrender'].to_s, row['resource'].to_s, row['eadid'].to_s)
-      if reused_uri
-        row_hash['container_uri'] = reused_uri
-        puts "Row #{i + 1}/#{csv.length}: reused existing #{reused_uri} (barcode #{row['label']}, indicator #{row['value']})"
+      existing = find_existing_container(REPO_ID, row['label'].to_s)
+      if existing
+        row_hash['container_uri'] =
+          "SKIPPED: barcode exists at #{existing['uri']} " \
+          "(collection: #{existing['collection']}, indicator: #{existing['indicator']})"
+        puts "Row #{i + 1}/#{csv.length}: SKIPPED barcode #{row['label']} already at #{existing['uri']} " \
+             "(collection: #{existing['collection']}, indicator: #{existing['indicator']})"
       else
-        row_hash['container_uri'] = "ERROR: duplicate barcode but could not reuse: #{post.body}"
-        puts "Row #{i + 1}/#{csv.length}: ERROR reusing duplicate barcode #{row['label']}: #{post.body}"
+        row_hash['container_uri'] = "ERROR: duplicate barcode but no container found: #{post.body}"
+        puts "Row #{i + 1}/#{csv.length}: ERROR duplicate barcode #{row['label']} but no container found: #{post.body}"
       end
     else
       row_hash['container_uri'] = "ERROR: #{post.body}"

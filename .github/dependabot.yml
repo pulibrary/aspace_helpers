@@ -10,6 +10,9 @@ updates:
     # to version updates ONLY — security updates are never delayed by it.
     cooldown:
       default-days: 7
+    groups:
+      all-dependencies:
+        patterns: ["*"]
 
   # Packaged gem — source of all 19 alerts on the security tab as of 2026-08
   - package-ecosystem: bundler
@@ -18,3 +21,6 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    groups:
+      all-dependencies:
+        patterns: ["*"]
