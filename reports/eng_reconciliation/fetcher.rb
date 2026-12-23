@@ -33,7 +33,7 @@ class Fetcher
   end
 
   def get(url, kind: 'json')
-    path = File.join(@cache_dir, "#{Digest::SHA1.hexdigest(kind + url)}.json")
+    path = File.join(@cache_dir, "#{Digest::SHA256.hexdigest(kind + url)}.json")
     return JSON.parse(File.read(path, encoding: 'UTF-8')) if File.exist?(path)
 
     result = fetch_with_retries(url, kind)
